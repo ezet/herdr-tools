@@ -1,6 +1,14 @@
 # herdr-tools
 
-Six [herdr](https://herdr.dev) plugins for working with coding agents in panes.
+Tools for working with coding agents in [Herdr](https://herdr.dev).
+
+## Herdr App / Core
+
+[Session recovery](recovery/) resumes Claude Code and Codex in their existing
+kept terminals after holder loss or a cold start. It's a standalone Linux/Bash
+hook, not a TUI plugin. [Install or remove it](recovery/#install).
+
+## Herdr TUI plugins
 
 | Plugin | What it does |
 |--------|--------------|
