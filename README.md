@@ -1,5 +1,7 @@
 # herdr-tools
 
+[Agent rail](sidebar/) is a standalone Herdr App sidebar mod. It groups agents by workspace and shows pending questions, elapsed time and local Claude Code task indicators. [Install the sidebar](sidebar/#install).
+
 Six [herdr](https://herdr.dev) plugins for working with coding agents in panes.
 
 | Plugin | What it does |
