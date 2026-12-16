@@ -234,6 +234,10 @@ def recover(shell):
     path, record = matches[0]
     if record['scope'] == os.environ['HC_SCOPE']:
         return
+    if os.getenv('HERDR_NATIVE_SCOPE') == os.environ['HC_SCOPE']:
+        if json.loads(path.read_text()) == record:
+            path.unlink()
+        return
     if record.get('kind') == 'claude' and record.get('direct') is False:
         if not PROXY_PORT or record.get('proxy_port') != PROXY_PORT:
             raise RuntimeError('Claude proxy configuration changed; leaving a shell')

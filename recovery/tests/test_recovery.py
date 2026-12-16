@@ -41,6 +41,12 @@ transcript.parent.mkdir(parents=True, exist_ok=True)
 transcript.write_text(json.dumps(row))
 with (Path.home() / kind).open('a') as log:
     print(json.dumps([os.environ['HC_TERMINAL_ID'], os.getcwd(), sys.argv[1:]]), file=log)
+if '--native' in sys.argv:
+    import base64, hashlib
+    args = [sys.argv[0], 'resume', sid]
+    body = 'pid=%s:time=%s:argv=' % (os.getpid(), int(time.time())) + ','.join(base64.b64encode(os.fsencode(a)).decode() for a in args)
+    mac = hashlib.sha256((body + ':' + os.environ['OSC7577_TOKEN']).encode()).hexdigest()
+    print(chr(27) + ']7577;' + body + ':mac=' + mac + chr(7), flush=True)
 while not (Path.home() / ('exit-' + kind)).exists():
     time.sleep(0.05)
 '''
@@ -104,6 +110,19 @@ class KeptShell(unittest.TestCase):
         deadline = time.monotonic() + 15
         while not predicate() and time.monotonic() < deadline:
             time.sleep(0.1)
+
+    def test_native_resume_return_does_not_relaunch_codex(self):
+        self.start('codex --no-daemon --native')
+        marker = self.state / (CODEX + '.json')
+        self.wait_for(marker.exists)
+        self.hc('server', 'stop')
+        self.hc('server', 'start')
+        self.wait_for(lambda: len(self.launches('codex')) >= 2)
+        self.assertEqual(self.launches('codex')[1][2], ['resume', CODEX])
+        (self.home / 'exit-codex').touch()
+        self.wait_for(lambda: not marker.exists() or len(self.launches('codex')) > 2)
+        self.assertEqual(len(self.launches('codex')), 2)
+        self.assertFalse(marker.exists())
 
     def test_cold_start_leaves_a_shell_if_another_writer_has_the_thread(self):
         address = self.start('codex --no-daemon')

@@ -52,7 +52,10 @@ __core_recover() {
 }
 # Bash enables job control after .bashrc. Starting earlier makes the client
 # share the shell's process group, so Core sees a shell and clears its status.
-if [[ ! ${BASH_EXECUTION_STRING-} ]]; then
+if [[ ${BASH_EXECUTION_STRING-} == *'"$1" __resume "$2"'* ]]; then
+    # Core execs a fresh interactive Bash after its native client returns.
+    export HERDR_NATIVE_SCOPE=$HC_SCOPE
+elif [[ ! ${BASH_EXECUTION_STRING-} ]]; then
     __core_first_prompt=1
     PROMPT_COMMAND+=(__core_recover)
 fi
