@@ -2,11 +2,14 @@
 
 Tools for working with coding agents in [Herdr](https://herdr.dev).
 
-## Herdr App / Core
+## Herdr App and Core
 
-[Session recovery](recovery/) resumes Claude Code and Codex in their existing
-kept terminals after holder loss or a cold start. It's a standalone Linux/Bash
-hook, not a TUI plugin. [Install or remove it](recovery/#install).
+Clone this repository and run either installer or both from the repository root on Linux.
+
+| Tool | What it does | Install |
+|------|--------------|---------|
+| [Agent rail](sidebar/#install) | Groups agents by workspace and shows pending and interrupted questions, elapsed time and task indicators. Open Herdr App first. | `python3 -I sidebar/install.py` |
+| [Session recovery](recovery/#install) | Resumes Claude Code and Codex in kept terminals after process loss. Adds a hook to `~/.bashrc` for new Bash shells. | `python3 -I recovery/install.py` |
 
 ## Herdr TUI plugins
 
