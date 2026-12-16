@@ -24,6 +24,8 @@ fi
 
 Adjust that path for a custom `HERDR_APP_HOME`. The optional shell variables `model`, `effort`, `ctx_used` and `ctx_max` override the input fields. The publisher writes only display data to a private file per session in `${XDG_RUNTIME_DIR:-$HOME/.cache}/herdr-agent-rail`. The helper matches the terminal to the foreground process and session registry before showing values. It polls local Claude agents every five seconds. Remote agents and Codex show native fields only.
 
+For a local Claude `--resume UUID`, the helper checks the last 64 KiB of that session's transcript. If the last conversational message asks an unanswered question, the idle row shows **Interrupted** and the first question. This is a reminder, not an active dialog. Ask the agent to present the question again. The sidebar neither submits a reply nor saves the question text.
+
 Yellow dots work without the status-line publisher or a separate daemon. The bundled Linux helper checks `/proc` for live Claude tool shells. A socket indicates a monitor; an output file counts only if the corresponding session or subagent recorded its task ID as background work. This depends on Claude Code's internal file conventions. Only the count goes to the App, not the transcript or shell command.
 
 ## Checks

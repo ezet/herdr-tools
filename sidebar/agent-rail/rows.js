@@ -24,7 +24,9 @@ export function describe(a, term, info, now) {
   const title = clean(a.title).replace(/^(?:\[ [!.] \] |[✳✻✽✶✢✦✷✸✹✺◐◑◒◓⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏✋⏳]️?\s*)+/u, '') || a.pane_name || a.tab_name || program || a.address;
   const repo = info.repo && info.repo !== a.space_name ? info.repo : '';
   const meta = [a.pinned && a.space_name, repo, program, [model,effort].filter(Boolean).join(' '), tokens(info.used)].filter(Boolean).join('  ·  ');
-  const message = a.status === 'blocked' ? clean(term?.report?.msg).replace(/^answer:\s*/i,'') || 'Waiting for input' : '';
+  const interrupted = claude && ['idle','done'].includes(a.status) && clean(info.interrupted);
+  const message = a.status === 'blocked' ? clean(term?.report?.msg).replace(/^answer:\s*/i,'') || 'Waiting for input' :
+    interrupted ? `Interrupted: ${interrupted}` : '';
   const clock = elapsed(a.since, now);
   const detail = [title, [a.space_name, meta].filter(Boolean).join('  ·  '),
     info.max && info.used ? `${tokens(info.used)} / ${tokens(info.max)} context` : '',

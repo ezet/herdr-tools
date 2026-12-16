@@ -49,13 +49,13 @@ export default class AgentRail extends View {
   row(a, term, t, narrow, hue, now) {
     const info = a.app === 'claude-code' ? this.metrics[a.address] || {} : {};
     const text = describe(a, term, info, now);
-    const hot = a.status === 'blocked';
+    const hot = !!text.message;
     const row = h_flex().id(`rail-${a.address}`).flex_none().min_w(0).items_center().rounded(6)
       .gap(narrow ? 2 : 6).py(5).px(narrow ? 2 : 7).cursor_pointer()
       .when(a.focused, el => el.bg(t.selected)).hover(s => s.bg(t.hover)).tooltip(text.detail)
       .on_click(() => run('agent.focus', {terminal:a.address}))
       .on_hover((over,cx) => { this.hovered = over ? a.address : null; cx.notify(); });
-    const mark = h_flex().flex_none().w(13).justify_center().items_center().child(state(t, a.status));
+    const mark = h_flex().flex_none().w(13).justify_center().items_center().child(state(t, hot ? 'blocked' : a.status));
     if (narrow) return row.justify_center().child(dot(hue,5)).child(mark)
       .child(div().text_size(10).text_color(t.muted).child(String(a.tab_index)));
     const top = h_flex().min_w(0).items_center().gap(6).child(mark)
@@ -83,7 +83,7 @@ export default class AgentRail extends View {
     const palette = shared('space.colors') || {};
     const ordered = groups(list);
     setAgentOrder(ordered.flat().map(a => a.address));
-    const blocked = list.filter(a => a.status === 'blocked').length;
+    const blocked = list.filter(a => describe(a, reports.get(a.address), this.metrics[a.address] || {}, now).message).length;
     const heading = h_flex().h(32).items_center().px(14).gap(7).text_size(12).text_color(t.muted)
       .child(div().font_medium().child('Agents')).child(div().text_color(t.dim).child(String(list.length)))
       .when(blocked > 0, el => el.child(div().text_color(t.blocked).child(`${blocked} waiting`)))

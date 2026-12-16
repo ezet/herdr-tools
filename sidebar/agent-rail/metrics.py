@@ -74,6 +74,26 @@ def running_tasks(proc, root, sid):
     return monitors + len(found)
 
 
+def pending_question(path):
+    try:
+        with path.open('rb') as stream:
+            stream.seek(max(0, stream.seek(0, 2) - 65536))
+            lines = stream.read().splitlines()
+        for line in reversed(lines):
+            row = json.loads(line)
+            if row.get('type') not in ('user', 'assistant'):
+                continue
+            if row['type'] == 'assistant':
+                for block in row['message']['content']:
+                    if block.get('type') == 'tool_use' and block.get('name') == 'AskUserQuestion':
+                        text = block['input']['questions'][0]['question']
+                        return text[:300] if isinstance(text, str) else ''
+            break
+    except (OSError, ValueError, AttributeError, TypeError, KeyError, IndexError):
+        pass
+    return ''
+
+
 def metrics(address, fg):
     pid = fg.get('pid')
     if not isinstance(pid, int) or fg.get('name') != 'claude':
@@ -93,6 +113,11 @@ def metrics(address, fg):
     data = read_json(RUNTIME / f'{sid}.json')
     if data.get('terminal') != address:
         data = {}
+    argv = fg.get('argv') or []
+    if any(pair == ('--resume', sid) for pair in zip(argv, argv[1:])):
+        path = next((root / 'projects').glob(f'*/{sid}.jsonl'), None)
+        if path:
+            data['interrupted'] = pending_question(path)
     data['tasks'] = running_tasks(proc, root, sid)
     return data
 

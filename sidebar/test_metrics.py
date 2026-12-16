@@ -58,6 +58,18 @@ class StatusLine(unittest.TestCase):
             (thread / 'children').write_text('21 23')
             self.assertEqual(detect(proc, root, SID), 0)
 
+    def test_interrupted_question_disappears_after_a_reply(self):
+        import runpy
+        pending = runpy.run_path(str(MOD / 'metrics.py'))['pending_question']
+        with tempfile.TemporaryDirectory() as folder:
+            transcript = Path(folder) / 'session.jsonl'
+            ask = {'type':'tool_use','name':'AskUserQuestion','input':{'questions':[{'question':'Blue or green?'}]}}
+            transcript.write_text(json.dumps({'type':'assistant','message':{'content':[ask]}}) + '\n')
+            self.assertEqual(pending(transcript), 'Blue or green?')
+            with transcript.open('a') as out:
+                out.write(json.dumps({'type':'user','message':{'content':'Green'}}) + '\n')
+            self.assertEqual(pending(transcript), '')
+
     def test_ignore_remote_addresses(self):
         self.assertEqual(json.loads(subprocess.check_output(['python3','-I',str(MOD / 'metrics.py'),
                                                           'box/t4','--help',''])), {})

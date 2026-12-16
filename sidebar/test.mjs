@@ -23,6 +23,12 @@ test('only blocked rows show a question; program survives missing metrics', () =
   assert.equal(row.message,'Which layout?');
   assert.equal(row.meta,'codex');
 });
+test('an interrupted question is visible only while idle, never over a new dialog', () => {
+  const info = {interrupted:'Blue or green?'};
+  assert.equal(describe(agent,{},info,1).message,'Interrupted: Blue or green?');
+  assert.equal(describe({...agent,status:'working'},{},info,1).message,'');
+  assert.equal(describe({...agent,status:'blocked'},{report:{msg:'New?'}},info,1).message,'New?');
+});
 test('proxy models, worktrees and pins', () => {
   const row = describe({...agent,pinned:true},{},{model:'gpt-6.3-astra',effort:'high',repo:'api'},10);
   assert.equal(row.meta,'widgets  ·  api  ·  Astra 6.3 high');
